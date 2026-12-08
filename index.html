@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honours Monsoon 2026 Report</title>
+<meta name="description" content="Honours project report, Monsoon 2026: what breaks when the MASt3R-Nav visual navigator drives a larger robot, and how much of it better supervision fixes. Madhur Kankane, advisor Sourav Garg.">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #1b1a17; --ink2: #52514e; --muted: #77756f;
+  --line: #e4e2dc; --line-strong: #c9c6be; --accent: #6250d6; --accent-soft: #efedfb; --code-bg: #f1efea;
+  --good: #1f7a4d; --warn: #9a5b00; --bad: #d63434; --wall: #cfccc4; --wall-soft: #ebe9e3; --sp: #c4561f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15151a; --surface: #1d1d24; --ink: #ecebe6; --ink2: #b9b7b0; --muted: #8f8d87;
+    --line: #2e2e37; --line-strong: #4a4a55; --accent: #a99cf5; --accent-soft: #272440; --code-bg: #24242c;
+    --good: #5cc28e; --warn: #e0a448; --bad: #f06a6a; --wall: #4b4a52; --wall-soft: #3b3a44; --sp: #f08a55;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15151a; --surface: #1d1d24; --ink: #ecebe6; --ink2: #b9b7b0; --muted: #8f8d87;
+  --line: #2e2e37; --line-strong: #4a4a55; --accent: #a99cf5; --accent-soft: #272440; --code-bg: #24242c;
+  --good: #5cc28e; --warn: #e0a448; --bad: #f06a6a; --wall: #4b4a52; --wall-soft: #3b3a44; --sp: #f08a55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main, header.top, footer { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+header.top { padding-top: 48px; padding-bottom: 8px; }
+.kicker { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.subtitle { font-size: 19px; color: var(--ink2); margin: 0 0 20px; }
+.people { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: 15px; }
+.people div { display: flex; flex-direction: column; }
+.people dt { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.people dd { margin: 0; font-weight: 600; }
+.note { font-size: 15px; color: var(--ink2); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 6px; padding: 10px 14px; margin: 22px 0 0; }
+h2 { font-size: 26px; line-height: 1.25; margin: 56px 0 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 19px; margin: 32px 0 8px; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin: 4px 0; }
+.cite { font-size: .82em; text-decoration: none; white-space: nowrap; }
+.tldr { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 6px; margin: 26px 0 0; }
+.tldr h2 { border: 0; margin: 0 0 8px; padding: 0; font-size: 20px; }
+.tldr ol { padding-left: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 22px 0 0; }
+@media (max-width: 480px) { .tiles { grid-template-columns: 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile .big { font-size: 26px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .lbl { font-size: 13.5px; color: var(--ink2); margin-top: 6px; line-height: 1.4; }
+nav.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 28px 0 0; font-size: 15px; }
+nav.toc ol { margin: 6px 0 0; columns: 2; column-gap: 28px; }
+@media (max-width: 560px) { nav.toc ol { columns: 1; } }
+.step { border-left: 3px solid var(--accent); padding: 2px 0 2px 16px; margin: 30px 0; }
+.step h3 { margin-top: 0; }
+.step .q { color: var(--ink2); font-style: italic; }
+.finding { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+.finding b:first-child { color: var(--accent); }
+.tablewrap { overflow-x: auto; margin: 16px 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--ink2); background: var(--surface); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.group td { background: var(--code-bg); font-weight: 600; font-size: 13.5px; color: var(--ink2); }
+tr.best td { font-weight: 650; }
+tr.ref td { font-style: italic; color: var(--ink2); }
+tbody tr:last-child td { border-bottom: 0; }
+.caption { font-size: 14px; color: var(--ink2); margin: 4px 0 18px; }
+figure { margin: 26px 0; }
+figure .frame { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+figure.video video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fbfaf7; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 14.5px; color: var(--ink2); margin-top: 8px; line-height: 1.5; }
+figcaption b { color: var(--ink); }
+.wide { margin-left: calc(-1 * min(110px, (100vw - 800px) / 2 + 0px)); margin-right: calc(-1 * min(110px, (100vw - 800px) / 2 + 0px)); }
+@media (max-width: 1040px) { .wide { margin-left: 0; margin-right: 0; } }
+/* diagrams: inline SVG themed by the page tokens */
+.dgwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.dg { display: block; width: 100%; height: auto; min-width: 580px; margin: 0 auto; }
+.dg.narrow { max-width: 640px; }
+.dg.w800 { min-width: 720px; }
+table.mw { min-width: 640px; }
+.dg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.dg .box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.dg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.dg .box-dash { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.dg .t { fill: var(--ink); font-size: 13px; font-weight: 650; }
+.dg .s { fill: var(--ink2); font-size: 11.5px; }
+.dg .ta { fill: var(--accent); font-size: 12px; font-weight: 650; }
+.dg .lane { fill: var(--muted); font-size: 11px; letter-spacing: .07em; font-weight: 650; }
+.dg .e { stroke: var(--ink2); stroke-width: 1.4; fill: none; }
+.dg .e-acc { stroke: var(--accent); stroke-width: 1.7; fill: none; }
+.dg .e-ink { stroke: var(--ink); stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dg .dash { stroke-dasharray: 5 4; }
+.dg .ah { fill: var(--ink2); }
+.dg .ah-ink { fill: var(--ink); }
+.dg .ah-acc { fill: var(--accent); }
+.dg .wall { fill: var(--wall); }
+.dg .grown { fill: var(--wall-soft); }
+.dg .bad { fill: var(--bad); }
+.dg .bad-line { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; fill: none; }
+.dg .body { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+.dg .body-start { fill: var(--surface); stroke: var(--ink2); stroke-width: 1.3; }
+.dg .body-bad { fill: none; stroke: var(--bad); stroke-width: 1.8; }
+.dg .body-ok { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.dg .ghost { fill: none; stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.dg .cone { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.dg .iso { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .45; }
+.dg .dot-acc { fill: var(--accent); }
+.dg .ink { fill: var(--ink); }
+.dg .badge { fill: var(--accent); }
+.dg .badge-t { fill: var(--surface); font-size: 11px; font-weight: 700; }
+/* the five-step roadmap */
+.flow { display: flex; align-items: stretch; gap: 6px; margin: 18px 0 22px; }
+.flow .node { flex: 1 1 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px;
+  font-size: 13.5px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+.flow a.node:hover { border-color: var(--accent); }
+.flow .node b { display: block; font-size: 14px; margin-bottom: 3px; }
+.flow .node span { color: var(--ink2); }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 18px; }
+@media (max-width: 640px) {
+  .flow { flex-direction: column; }
+  .flow .arrow { transform: rotate(90deg); align-self: center; }
+}
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 12px 0; }
+details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+details[open] summary { margin-bottom: 8px; }
+dl.gloss dt { font-weight: 650; margin-top: 10px; }
+dl.gloss dd { margin: 2px 0 0 0; color: var(--ink2); }
+ol.refs { font-size: 14.5px; padding-left: 28px; }
+ol.refs li { margin: 6px 0; }
+.refgroup { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 2px; }
+footer { color: var(--muted); font-size: 13.5px; padding-top: 30px; padding-bottom: 50px; }
+.formula { font-style: italic; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .wide { margin-left: 0; margin-right: 0; }
+  figure, .tablewrap, .step, .finding, details { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  nav.toc { display: none; }
+  details { border: 0; padding: 0; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #555; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="kicker">Honours project · Monsoon 2026 report</p>
+  <h1>When the robot gets bigger: body size in MASt3R-Nav</h1>
+  <p class="subtitle">What breaks when a map-based visual navigator drives a larger robot, and how much of it can be fixed
+  by changing what its controller learns from.</p>
+  <dl class="people">
+    <div><dt>Student</dt><dd>Madhur Kankane</dd></div>
+    <div><dt>Roll number</dt><dd>2024102061</dd></div>
+    <div><dt>Advisor</dt><dd>Sourav Garg</dd></div>
+  </dl>
+  <p class="note">This report covers the first five steps of the project. All results are from simulation (Habitat with
+  HM3D scenes) and use ground-truth localisation, as in MASt3R-Nav's main experiments.</p>
+</header>
+
+<main>
+
+<section class="tldr" aria-labelledby="tldr-h">
+  <h2 id="tldr-h">At a glance</h2>
+  <ol>
+    <li><b>Reproduction.</b> The released PixelReact controller of MASt3R-Nav <a class="cite" href="#r1">[1]</a> reaches
+      87.5 % success (SPL 85.5) on its 32 hard validation episodes. A controller I retrained from the same demonstrations
+      reaches 84.4 % (SPL 82.0).</li>
+    <li><b>Bigger bodies look fine only because the robot slides along walls.</b> With the simulator's default sliding,
+      a 0.3 m body succeeds as often as a 0.1 m one (82.4 %), while the share of steps in contact rises from 29.8 % to
+      45.5 %.</li>
+    <li><b>Telling the controller its size works as a safety dial, not as adaptation.</b> A radius input, labels
+      recomputed for each radius and one round of DAgger <a class="cite" href="#r12">[12]</a> reach 83–97 % success, still
+      with sliding on.</li>
+    <li><b>With sliding off, everything collapses.</b> The retrained controller falls from 84.4 % to 15.6 % at its own
+      size, and the released checkpoint from 87.5 % to 21.9 %. Almost every failure ends pinned against an obstacle. The
+      expert behind the training data hugs walls, so the controller never learned to keep clear of them.</li>
+    <li><b>Better labels must also be learnable.</b> A clearance-aware expert succeeds in 100 / 93.8 / 88.9 % of episodes
+      at 0.1 / 0.2 / 0.3 m when imitated perfectly, yet a controller trained on its labels scores 0 %: an imitation gap
+      <a class="cite" href="#r13">[13]</a>. Dropping the near-wall frames gives 25 %. One DAgger round without sliding then
+      gives 53.1 / 28.1 / 16.7 %.</li>
+  </ol>
+</section>
+
+<div class="tiles" role="list">
+  <div class="tile" role="listitem"><div class="big">87.5 %</div><div class="lbl">released checkpoint, reproduced on the 32 hard validation episodes (SPL 85.5)</div></div>
+  <div class="tile" role="listitem"><div class="big">84 → 16 %</div><div class="lbl">retrained controller at its own 0.1 m size once sliding along walls is switched off</div></div>
+  <div class="tile" role="listitem"><div class="big">100 → 0 %</div><div class="lbl">clearance-aware expert imitated perfectly, versus a controller trained on its labels</div></div>
+  <div class="tile" role="listitem"><div class="big">53 / 28 / 17 %</div><div class="lbl">near-wall frames dropped plus one DAgger round, at 0.1 / 0.2 / 0.3 m without sliding</div></div>
+</div>
+
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#question">The question</a></li>
+    <li><a href="#background">How MASt3R-Nav works</a></li>
+    <li><a href="#concepts">Key concepts</a></li>
+    <li><a href="#setup">Experimental setup</a></li>
+    <li><a href="#story">What I found, step by step</a></li>
+    <li><a href="#results">Results in one table</a></li>
+    <li><a href="#findings">Key findings</a></li>
+    <li><a href="#limits">Limitations</a></li>
+    <li><a href="#next">Next steps</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="question">1. The question</h2>
+<p>MASt3R-Nav <a class="cite" href="#r1">[1]</a> drives a robot to a goal using a map built from images of an earlier trip
+along the route. Its learnt controller, PixelReact, was trained and evaluated for one robot. Real robots come in different
+sizes, and a controller that steers a small robot through a doorway may drive a large one into the frame.</p>
+<p>This project asks whether MASt3R-Nav generalises across <b>body size</b>, and if it does not, what it needs. I model the
+robot as a cylinder of radius 0.1 m (the size of the training demonstrations), 0.2 m or 0.3 m. MASt3R-Nav belongs to a line
+of costmap-based controllers (RoboHop <a class="cite" href="#r3">[3]</a>, ObjectReact <a class="cite" href="#r2">[2]</a>,
+MASt3R-Nav) that do not model the body at all. Cross-embodiment navigation handles the body in other ways: by giving the
+policy the robot's size as an input (ExAug <a class="cite" href="#r14">[14]</a>), or by training one policy over many
+randomised bodies (The One RING <a class="cite" href="#r15">[15]</a>).</p>
+<p><b>Contributions so far.</b></p>
+<ol>
+  <li>An evaluation of body size in MASt3R-Nav that blocks steps into obstacles instead of letting the robot slide along
+    them. It shows that the controller, including the released checkpoint, can neither avoid contact nor recover from it
+    (<a href="#step4">step 4</a>).</li>
+  <li>Evidence that a body-size input acts as a safety margin rather than as adaptation to the body
+    (<a href="#step3">step 3</a>).</li>
+  <li>A clearance-aware expert, and an analysis of why its labels cannot be learned directly: an imitation gap between what
+    the expert knows and what the controller sees. Removing the near-wall frames and adding on-policy data (DAgger) narrow
+    this gap (<a href="#step5">step 5</a>).</li>
+</ol>
+
+<!-- ============================================================ 2 -->
+<h2 id="background">2. How MASt3R-Nav works</h2>
+<p>MASt3R-Nav separates mapping from control. Before the run, images from an earlier trip along the route form a
+topological map, and MASt3R <a class="cite" href="#r4">[4]</a> matches pixels between neighbouring images. At every control
+step, the robot matches its camera view to the map and turns the match into a <b>WayPixel costmap</b>: each matched pixel
+gets its path length to the goal. The learnt controller, PixelReact, turns this costmap into waypoints, and a fixed steering
+law turns the waypoints into a motion command. Figure 1 shows the loop and the three places where the robot's body could
+enter it.</p>
+
+<figure id="fig-pipeline" class="wide">
+  <div class="dgwrap">
+  <svg class="dg w800" viewBox="0 0 800 276" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="Pipeline: an earlier trip builds a topological map. At every control step the robot camera image is localised against the map, turned into a WayPixel costmap, passed to PixelReact and a steering law, and executed by the simulator, which produces the next camera view. The body enters only through the training labels and radius input of the controller and through the simulator's collision handling; the costmap has no body.">
+    <defs>
+      <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    </defs>
+    <text class="lane" x="16" y="18">BEFORE THE RUN</text>
+    <rect class="box" x="16" y="28" width="150" height="58" rx="8"/>
+    <text class="t" x="91" y="52" text-anchor="middle">Earlier trip</text>
+    <text class="s" x="91" y="70" text-anchor="middle">images along the route</text>
+    <rect class="box" x="196" y="28" width="190" height="58" rx="8"/>
+    <text class="t" x="291" y="52" text-anchor="middle">Topological map</text>
+    <text class="s" x="291" y="70" text-anchor="middle">image nodes + MASt3R matches</text>
+    <rect class="box" x="412" y="28" width="244" height="58" rx="8"/>
+    <text class="t" x="534" y="52" text-anchor="middle">Training demonstrations</text>
+    <text class="s" x="534" y="70" text-anchor="middle">expert waypoints for one body</text>
+    <line class="e" x1="166" y1="57" x2="193" y2="57" marker-end="url(#f1a)"/>
+    <line class="e" x1="230" y1="86" x2="230" y2="147" marker-end="url(#f1a)"/>
+    <text class="s" x="237" y="121">map images</text>
+    <line class="e" x1="336" y1="86" x2="336" y2="147" marker-end="url(#f1a)"/>
+    <text class="s" x="343" y="121">path lengths</text>
+    <line class="e" x1="468" y1="86" x2="468" y2="147" marker-end="url(#f1a)"/>
+    <text class="s" x="475" y="121">trained weights</text>
+    <text class="lane" x="16" y="139">EVERY CONTROL STEP</text>
+    <rect class="box" x="16" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="72" y="174" text-anchor="middle">Robot camera</text>
+    <text class="s" x="72" y="192" text-anchor="middle">0.4 m high,</text>
+    <text class="s" x="72" y="207" text-anchor="middle">120° view</text>
+    <rect class="box" x="148" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="204" y="174" text-anchor="middle">Localise</text>
+    <text class="s" x="204" y="192" text-anchor="middle">match the view</text>
+    <text class="s" x="204" y="207" text-anchor="middle">to map images</text>
+    <rect class="box" x="280" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="336" y="174" text-anchor="middle">Costmap</text>
+    <text class="s" x="336" y="192" text-anchor="middle">WayPixel: path</text>
+    <text class="s" x="336" y="207" text-anchor="middle">length to goal</text>
+    <rect class="box" x="412" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="468" y="174" text-anchor="middle">PixelReact</text>
+    <text class="s" x="468" y="192" text-anchor="middle">costmap →</text>
+    <text class="s" x="468" y="207" text-anchor="middle">10 waypoints</text>
+    <rect class="box" x="544" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="600" y="174" text-anchor="middle">Steering law</text>
+    <text class="s" x="600" y="192" text-anchor="middle">turn ≤ 0.1 rad,</text>
+    <text class="s" x="600" y="207" text-anchor="middle">move ≤ 5 cm</text>
+    <rect class="box" x="676" y="150" width="112" height="66" rx="8"/>
+    <text class="t" x="732" y="174" text-anchor="middle">Simulator</text>
+    <text class="s" x="732" y="192" text-anchor="middle">moves the body,</text>
+    <text class="s" x="732" y="207" text-anchor="middle">checks contact</text>
+    <line class="e" x1="128" y1="183" x2="146" y2="183" marker-end="url(#f1a)"/>
+    <line class="e" x1="260" y1="183" x2="278" y2="183" marker-end="url(#f1a)"/>
+    <line class="e" x1="392" y1="183" x2="410" y2="183" marker-end="url(#f1a)"/>
+    <line class="e" x1="524" y1="183" x2="542" y2="183" marker-end="url(#f1a)"/>
+    <line class="e" x1="656" y1="183" x2="674" y2="183" marker-end="url(#f1a)"/>
+    <path class="e" d="M772 216 V248 H72 V219" marker-end="url(#f1a)"/>
+    <text class="s" x="402" y="266" text-anchor="middle">new pose → next camera view</text>
+    <circle class="badge" cx="383" cy="150" r="9"/><text class="badge-t" x="383" y="154" text-anchor="middle">1</text>
+    <circle class="badge" cx="515" cy="150" r="9"/><text class="badge-t" x="515" y="154" text-anchor="middle">2</text>
+    <circle class="badge" cx="779" cy="150" r="9"/><text class="badge-t" x="779" y="154" text-anchor="middle">3</text>
+    <text class="ta" x="336" y="234" text-anchor="middle">no body</text>
+    <text class="ta" x="468" y="234" text-anchor="middle">labels + radius r</text>
+    <text class="ta" x="710" y="234" text-anchor="middle">sliding on / off</text>
+  </svg>
+  </div>
+  <figcaption><b>Figure 1. The MASt3R-Nav loop and where the body enters.</b> ① The costmap comes from image matches only,
+  so every body size gets the same input. ② The body enters through the expert labels the controller was trained on and,
+  in my radius-conditioned models, through a radius input. ③ The simulator decides what a touch does: by default the
+  robot slides along the obstacle; with sliding off, the step is blocked. Localisation is ground truth throughout this
+  report (the map image is chosen from the robot's true position).</figcaption>
+</figure>
+
+<p>PixelReact (Figure 2) follows the GNM architecture <a class="cite" href="#r5">[5]</a> with the camera-image encoder
+switched off: the network sees only the costmap, never the RGB image. The costmap is sampled every 4 pixels of the
+240 × 320 view, a 60 × 80 grid. Its path lengths become ranks from 0 to 200, and each cell gets an 8-dimensional sinusoidal
+code. A ResNet encoder reduces this to a 1024-d vector, an MLP head maps it to 32 features, and a linear layer predicts 10
+future waypoints, each a position step and a heading, spaced about 0.2 m apart. A second head predicts the distance to the
+goal. The steering law then drives toward the sixth waypoint, turning at most 0.1 rad and moving at most 5 cm per step.</p>
+<p>For radius conditioning I added one branch (accent in Figure 2). The radius <i>r</i> is normalised as
+<span class="formula">(r − 0.25) / 0.15</span>, which maps 0.1–0.4 m to [−1, 1]. It passes through a 1 → 32 → 32 MLP and is
+concatenated with the costmap encoding just before the head.</p>
+
+<figure id="fig-arch">
+  <div class="dgwrap">
+  <svg class="dg narrow" viewBox="0 0 620 572" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="PixelReact architecture: a 60 by 80 costmap is value-encoded into 8 channels, passed through a ResNet encoder and a linear layer to a 1024-d vector, concatenated with a 32-d radius embedding from a small MLP, and fed to an MLP head with a waypoint head (10 waypoints) and a distance head. A fixed steering law turns the sixth waypoint into a turn and a forward step.">
+    <defs>
+      <marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+      <marker id="f2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-acc"/></marker>
+    </defs>
+    <rect class="box" x="20" y="12" width="300" height="46" rx="8"/>
+    <text class="t" x="170" y="31" text-anchor="middle">WayPixel costmap · 60 × 80</text>
+    <text class="s" x="170" y="48" text-anchor="middle">path length to goal per cell (every 4 px)</text>
+    <line class="e" x1="170" y1="58" x2="170" y2="78" marker-end="url(#f2a)"/>
+    <rect class="box" x="20" y="80" width="300" height="46" rx="8"/>
+    <text class="t" x="170" y="99" text-anchor="middle">Value encoding · 8 × 60 × 80</text>
+    <text class="s" x="170" y="116" text-anchor="middle">rank 0–200 → 8-d sinusoidal code</text>
+    <line class="e" x1="170" y1="126" x2="170" y2="146" marker-end="url(#f2a)"/>
+    <rect class="box" x="20" y="148" width="300" height="96" rx="8"/>
+    <text class="t" x="170" y="168" text-anchor="middle">ResNet encoder</text>
+    <text class="s" x="170" y="187" text-anchor="middle">7×7 conv, stride 2, 64 ch · max-pool</text>
+    <text class="s" x="170" y="203" text-anchor="middle">3 residual blocks, 64 ch</text>
+    <text class="s" x="170" y="219" text-anchor="middle">3 residual blocks, 128 ch, stride 2</text>
+    <text class="s" x="170" y="235" text-anchor="middle">global average pool → 128</text>
+    <line class="e" x1="170" y1="244" x2="170" y2="264" marker-end="url(#f2a)"/>
+    <rect class="box" x="20" y="266" width="300" height="34" rx="8"/>
+    <text class="t" x="170" y="288" text-anchor="middle">Linear 128 → 1024</text>
+    <line class="e" x1="170" y1="300" x2="170" y2="320" marker-end="url(#f2a)"/>
+    <text class="s" x="178" y="315">1024-d</text>
+    <rect class="box" x="20" y="322" width="300" height="34" rx="8"/>
+    <text class="t" x="170" y="344" text-anchor="middle">Concatenate → 1056</text>
+    <line class="e" x1="170" y1="356" x2="170" y2="376" marker-end="url(#f2a)"/>
+    <rect class="box" x="20" y="378" width="300" height="46" rx="8"/>
+    <text class="t" x="170" y="397" text-anchor="middle">MLP head</text>
+    <text class="s" x="170" y="414" text-anchor="middle">1056 → 256 → 32, ReLU</text>
+    <line class="e" x1="105" y1="424" x2="105" y2="444" marker-end="url(#f2a)"/>
+    <line class="e" x1="265" y1="424" x2="265" y2="444" marker-end="url(#f2a)"/>
+    <rect class="box" x="20" y="446" width="170" height="46" rx="8"/>
+    <text class="t" x="105" y="465" text-anchor="middle">Waypoint head</text>
+    <text class="s" x="105" y="482" text-anchor="middle">10 × (Δx, Δy, cos ψ, sin ψ)</text>
+    <rect class="box" x="210" y="446" width="110" height="46" rx="8"/>
+    <text class="t" x="265" y="465" text-anchor="middle">Distance head</text>
+    <text class="s" x="265" y="482" text-anchor="middle">to the goal</text>
+    <line class="e" x1="105" y1="492" x2="105" y2="512" marker-end="url(#f2a)"/>
+    <rect class="box-dash" x="20" y="514" width="300" height="46" rx="8"/>
+    <text class="t" x="170" y="533" text-anchor="middle">Steering law (fixed)</text>
+    <text class="s" x="170" y="550" text-anchor="middle">aim at waypoint 6: turn ≤ 0.1 rad, move ≤ 5 cm</text>
+    <text class="ta" x="490" y="160" text-anchor="middle">Added: radius conditioning</text>
+    <rect class="box-acc" x="380" y="172" width="220" height="40" rx="8"/>
+    <text class="t" x="490" y="190" text-anchor="middle">Body radius r</text>
+    <text class="s" x="490" y="205" text-anchor="middle">0.1 – 0.4 m</text>
+    <line class="e-acc" x1="490" y1="212" x2="490" y2="228" marker-end="url(#f2b)"/>
+    <rect class="box-acc" x="380" y="230" width="220" height="40" rx="8"/>
+    <text class="t" x="490" y="248" text-anchor="middle">Normalise</text>
+    <text class="s" x="490" y="263" text-anchor="middle">(r − 0.25) / 0.15 → [−1, 1]</text>
+    <line class="e-acc" x1="490" y1="270" x2="490" y2="286" marker-end="url(#f2b)"/>
+    <rect class="box-acc" x="380" y="288" width="220" height="40" rx="8"/>
+    <text class="t" x="490" y="306" text-anchor="middle">MLP 1 → 32 → 32</text>
+    <text class="s" x="490" y="321" text-anchor="middle">ReLU</text>
+    <path class="e-acc" d="M490 328 V339 H323" marker-end="url(#f2b)"/>
+    <text class="ta" x="398" y="356">32-d</text>
+  </svg>
+  </div>
+  <figcaption><b>Figure 2. PixelReact, the learnt controller.</b> The network maps one costmap to 10 waypoints; it has no
+  camera-image encoder. Accent: the radius branch I added for radius conditioning. The released checkpoint also averages
+  the encoding over the current and the five previous costmaps; my models use only the current one. The steering law
+  (dashed) is fixed, not learnt.</figcaption>
+</figure>
+
+<!-- ============================================================ 3 -->
+<h2 id="concepts">3. Key concepts</h2>
+
+<h3 id="c-sliding">3.1 Sliding along walls</h3>
+<p>Habitat <a class="cite" href="#r6">[6]</a> moves the robot on a navigation mesh: the floor area where the robot's centre
+can be without its body overlapping an obstacle. When a step would leave the mesh, the simulator by default
+<b>slides</b> the robot along the obstacle, so a step into a wall at an angle still makes progress (Figure 3). Real robots
+do not slide: a bumper stops them, or they scrape and stall. Kadian et al. <a class="cite" href="#r9">[9]</a> showed that
+agents trained and evaluated with sliding exploit it, and that switching it off makes simulation results a much better
+predictor of real-robot results. habitat-lab's own benchmark configurations for Instance ImageNav and ObjectNav on HM3D
+switch it off <a class="cite" href="#r10">[10]</a>. MASt3R-Nav's evaluation keeps the simulator default, sliding on. From
+<a href="#step4">step 4</a> on I switch it off: a step into an obstacle stops where the body touches it.</p>
+
+<figure id="fig-sliding">
+  <div class="dgwrap">
+  <svg class="dg narrow" viewBox="0 0 640 240" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="Two panels. Sliding on: a step commanded at an angle into a wall turns into movement along the wall while the body stays in contact. Sliding off: the same step stops where the body first touches the wall.">
+    <defs>
+      <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+      <marker id="f3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-ink"/></marker>
+    </defs>
+    <g>
+      <text class="t" x="10" y="18">Sliding on (Habitat default)</text>
+      <rect class="wall" x="10" y="30" width="290" height="20"/>
+      <line class="e dash" x1="80" y1="160" x2="210" y2="36" marker-end="url(#f3a)"/>
+      <line class="bad-line" x1="171" y1="50" x2="236" y2="50"/>
+      <polyline class="e-ink" points="80,160 171,72 230,72" marker-end="url(#f3b)"/>
+      <circle class="body-start" cx="80" cy="160" r="22"/>
+      <circle class="ghost" cx="171" cy="72" r="22"/>
+      <circle class="body" cx="236" cy="72" r="22"/>
+      <text class="s" x="10" y="206">The robot slides along: contact costs almost nothing.</text>
+    </g>
+    <g transform="translate(330,0)">
+      <text class="t" x="10" y="18">Sliding off</text>
+      <rect class="wall" x="10" y="30" width="290" height="20"/>
+      <line class="e dash" x1="80" y1="160" x2="210" y2="36" marker-end="url(#f3a)"/>
+      <polyline class="e-ink" points="80,160 171,72"/>
+      <circle class="body-start" cx="80" cy="160" r="22"/>
+      <circle class="body" cx="171" cy="72" r="22" style="stroke: var(--bad)"/>
+      <line class="bad-line" x1="163" y1="50" x2="179" y2="50"/>
+      <text class="s" x="10" y="206">The step stops: the robot must turn away by itself.</text>
+    </g>
+    <line class="e dash" x1="150" y1="228" x2="178" y2="228"/>
+    <text class="s" x="184" y="232">commanded step</text>
+    <line class="e-ink" x1="300" y1="228" x2="326" y2="228"/>
+    <text class="s" x="332" y="232">actual movement</text>
+    <line class="bad-line" x1="456" y1="228" x2="472" y2="228"/>
+    <text class="s" x="478" y="232">in contact</text>
+  </svg>
+  </div>
+  <figcaption><b>Figure 3. What a collision does.</b> The controller commands a step at an angle into a wall (dashed).
+  With sliding on (left), the simulator moves the robot along the wall instead, so pressing into walls still makes
+  progress. With sliding off (right), the step stops at the first touch, and the robot only gets free if it turns away
+  itself.</figcaption>
+</figure>
+
+<h3 id="c-bc">3.2 Experts, labels and behaviour cloning</h3>
+<p>PixelReact is trained by <b>behaviour cloning</b>: supervised learning on pairs of input and label taken from
+demonstrations. The demonstrations come from an <b>expert</b>, a planner in the simulator that knows the whole scene. At each
+recorded pose, the label is the expert's next 10 waypoints. MASt3R-Nav's expert is a greedy shortest-path follower on the
+navigation mesh: it turns in place, up to 15° per step, while the path bends away by more than 10°, and otherwise steps
+0.2 m along the shortest path. A shortest path cuts every corner as tightly as the body allows, so these demonstrations run
+along walls.</p>
+<p>Two tools come up repeatedly in this report:</p>
+<ul>
+  <li><b>Label oracle.</b> Generate the expert's labels at every state the robot actually visits and execute them through
+    the controller's own steering law. This behaves like a perfectly trained controller, so it is an upper bound on what
+    imitating that expert can reach.</li>
+  <li><b>Safety dial.</b> A radius-conditioned controller can be told a radius different from its real body. Telling a
+    0.1 m robot that it is 0.3 m makes it keep more distance from obstacles.</li>
+</ul>
+
+<h3 id="c-relabel">3.3 Relabelling the demonstrations for each radius</h3>
+<p>The demonstrations were recorded for a 0.1 m body. To label them for a radius <i>r</i>, I recompute the navigation mesh
+for <i>r</i> and run the shortest-path follower for <i>r</i> from each recorded pose. The costmap stays the recorded one;
+only the 10 waypoint labels change. For a large <i>r</i> the recorded pose is often <b>infeasible</b>: it lies more than
+2 cm outside the mesh for <i>r</i>, so a body of that size would overlap an obstacle there (Figure 4). The label then starts
+with a sidestep back into free space, but nothing in the costmap shows why. Over 180,793 frames, the share with a
+feasible label falls from about 100 % at 0.1 m to 58 %, 30 % and 13 % at 0.2, 0.3 and 0.4 m. "Feasible-only" training
+keeps a radius only where the pose fits that body.</p>
+
+<figure id="fig-relabel">
+  <div class="dgwrap">
+  <svg class="dg narrow" viewBox="0 0 640 258" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="Two panels drawn to scale. A 0.1 metre body at a recorded pose fits beside a wall and its label drives straight ahead. A 0.3 metre body at the same pose overlaps the wall, so its relabelled waypoints first sidestep away from the wall. Both frames have the same costmap.">
+    <g>
+      <text class="t" x="10" y="18">0.1 m body at the recorded pose</text>
+      <rect class="wall" x="10" y="30" width="40" height="180"/>
+      <rect class="grown" x="50" y="30" width="20" height="180"/>
+      <polyline class="e-acc" points="80,150 80,40"/>
+      <circle class="dot-acc" cx="80" cy="125" r="3.5"/><circle class="dot-acc" cx="80" cy="100" r="3.5"/>
+      <circle class="dot-acc" cx="80" cy="75" r="3.5"/><circle class="dot-acc" cx="80" cy="50" r="3.5"/>
+      <circle class="body-ok" cx="80" cy="150" r="20"/>
+      <circle class="ink" cx="80" cy="150" r="3"/>
+      <text class="ta" x="94" y="56">label: drive ahead</text>
+      <rect class="wall" x="170" y="146" width="12" height="12"/>
+      <text class="s" x="188" y="156">obstacle</text>
+      <rect class="grown" x="170" y="168" width="12" height="12" style="stroke: var(--line-strong); stroke-width: 1"/>
+      <text class="s" x="188" y="178">grown by the radius</text>
+      <text class="s" x="10" y="236">The pose fits: the label follows the shortest path.</text>
+    </g>
+    <g transform="translate(330,0)">
+      <text class="t" x="10" y="18">0.3 m body at the same pose</text>
+      <rect class="wall" x="10" y="30" width="40" height="180"/>
+      <rect class="grown" x="50" y="30" width="60" height="180"/>
+      <polyline class="e-acc" points="80,150 116,140 116,40"/>
+      <circle class="dot-acc" cx="98" cy="145" r="3.5"/><circle class="dot-acc" cx="116" cy="140" r="3.5"/>
+      <circle class="dot-acc" cx="116" cy="115" r="3.5"/><circle class="dot-acc" cx="116" cy="90" r="3.5"/>
+      <circle class="dot-acc" cx="116" cy="65" r="3.5"/>
+      <circle class="body-bad" cx="80" cy="150" r="60"/>
+      <circle class="ink" cx="80" cy="150" r="3"/>
+      <text class="ta" x="130" y="56">label: sidestep, then ahead</text>
+      <text class="s" x="10" y="236">Same pose, same costmap; the body overlaps the wall,</text>
+      <text class="s" x="10" y="251">so the label starts with a sidestep.</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption><b>Figure 4. One recorded pose, two body sizes</b> (to scale). The navigation mesh for radius <i>r</i> is the
+  floor minus the obstacles grown by <i>r</i> (light band): the robot's centre must stay outside it. Left: the 0.1 m body
+  fits at the recorded pose and its label drives ahead. Right: at the same pose the 0.3 m body overlaps the wall (red), so
+  its label starts with a sidestep. Both frames carry the same costmap, so the network cannot tell which label
+  applies.</figcaption>
+</figure>
+
+<h3 id="c-dagger">3.4 DAgger: training on the controller's own mistakes</h3>
+<p>Behaviour cloning trains only on states the expert visited. A learnt controller makes small errors; these take it to
+states the expert never visited, such as closer to a wall or at an odd angle, and there it errs more. The errors
+compound. <b>DAgger</b> (Dataset Aggregation) <a class="cite" href="#r12">[12]</a> fixes the data instead of the model: run
+the current controller, let the expert label every state the controller visits, add these labelled states to the
+training set, and retrain (Figure 5). Repeated, this converges in theory to a controller that does well on the states it
+reaches itself. I ran one round each time it was used (steps <a href="#step3">3</a> and <a href="#step5">5</a>).</p>
+
+<figure id="fig-dagger" class="wide">
+  <div class="dgwrap">
+  <svg class="dg w800" viewBox="0 0 780 250" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="Left: the DAgger loop. Train the controller on the dataset, run it in training scenes, have the expert label every state it visits, add those labels to the dataset, and train again. Right: a corridor where the expert's path runs down the middle while the learnt controller drifts toward a wall; the expert labels the drifted states with actions that steer back.">
+    <defs>
+      <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+      <marker id="f5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-acc"/></marker>
+    </defs>
+    <rect class="box" x="10" y="20" width="160" height="52" rx="8"/>
+    <text class="t" x="90" y="42" text-anchor="middle">Training set</text>
+    <text class="s" x="90" y="60" text-anchor="middle">expert-labelled frames</text>
+    <rect class="box" x="210" y="20" width="160" height="52" rx="8"/>
+    <text class="t" x="290" y="42" text-anchor="middle">Train the controller</text>
+    <text class="s" x="290" y="60" text-anchor="middle">behaviour cloning</text>
+    <rect class="box" x="210" y="178" width="160" height="52" rx="8"/>
+    <text class="t" x="290" y="200" text-anchor="middle">Run the controller</text>
+    <text class="s" x="290" y="218" text-anchor="middle">in training scenes</text>
+    <rect class="box-acc" x="10" y="178" width="160" height="52" rx="8"/>
+    <text class="t" x="90" y="200" text-anchor="middle">Expert labels</text>
+    <text class="s" x="90" y="218" text-anchor="middle">every visited state</text>
+    <line class="e" x1="170" y1="46" x2="207" y2="46" marker-end="url(#f5a)"/>
+    <line class="e" x1="290" y1="72" x2="290" y2="175" marker-end="url(#f5a)"/>
+    <text class="s" x="282" y="128" text-anchor="end">deploy</text>
+    <line class="e" x1="210" y1="204" x2="173" y2="204" marker-end="url(#f5a)"/>
+    <line class="e" x1="90" y1="178" x2="90" y2="75" marker-end="url(#f5a)"/>
+    <text class="s" x="98" y="128">add to the set</text>
+    <rect class="wall" x="410" y="30" width="360" height="16"/>
+    <rect class="wall" x="410" y="206" width="360" height="16"/>
+    <line class="e dash" x1="430" y1="126" x2="736" y2="126"/>
+    <text class="s" x="436" y="148">expert's path = all the training data</text>
+    <path class="e-ink" d="M430,126 C540,126 600,104 650,58"/>
+    <text class="s" x="436" y="110">controller's path</text>
+    <circle class="bad" cx="654" cy="47" r="4"/>
+    <line class="e-acc" x1="562" y1="109" x2="592" y2="119" marker-end="url(#f5b)"/>
+    <line class="e-acc" x1="601" y1="93" x2="631" y2="107" marker-end="url(#f5b)"/>
+    <line class="e-acc" x1="627" y1="77" x2="655" y2="96" marker-end="url(#f5b)"/>
+    <line class="e-acc" x1="650" y1="58" x2="676" y2="84" marker-end="url(#f5b)"/>
+    <text class="ta" x="682" y="108">expert's labels</text>
+    <circle class="ink" cx="430" cy="126" r="4"/>
+    <polygon class="ink" points="750,117 752.35,122.76 758.56,123.22 753.8,127.24 755.29,133.28 750,130 744.71,133.28 746.2,127.24 741.44,123.22 747.65,122.76"/>
+  </svg>
+  </div>
+  <figcaption><b>Figure 5. DAgger.</b> Left: one round goes once around the loop. Right: why it helps. The expert's path
+  stays mid-corridor, so the training data contains no states near the wall. The learnt controller drifts toward the wall
+  into states it was never trained on, and touches it (red). DAgger asks the expert what to do at exactly those states
+  (accent arrows) and adds the answers to the training set.</figcaption>
+</figure>
+
+<h3 id="c-gap">3.5 The imitation gap</h3>
+<p>An expert that knows more than its student can produce labels the student cannot learn. Weihs et al.
+<a class="cite" href="#r13">[13]</a> call the difference between what the expert achieves and what imitation can reach the
+<b>imitation gap</b>. Here the expert plans on the full map and knows the clearance around the body in every direction.
+PixelReact sees only the costmap inside its 120° field of view. When the right action depends on an obstacle outside the
+view, two situations that look identical to the controller carry opposite labels (Figure 6). The network can only learn
+the average of the two, or a guess: it learns that it should turn, but not which way. <a href="#step5">Step 5</a> measures
+this gap directly.</p>
+
+<figure id="fig-gap">
+  <div class="dgwrap">
+  <svg class="dg narrow" viewBox="0 0 640 258" role="img" xmlns="http://www.w3.org/2000/svg"
+       aria-label="Two top-down situations with the robot facing the same open space, so its 120-degree view and costmap are identical. In one a wall is just outside the view on the left, in the other on the right. The expert, which sees the whole map, labels turn right in the first and turn left in the second.">
+    <defs>
+      <marker id="f6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-acc"/></marker>
+    </defs>
+    <g>
+      <text class="t" x="150" y="18" text-anchor="middle">Wall on the left, out of view</text>
+      <text class="ta" x="150" y="38" text-anchor="middle">expert label: turn right</text>
+      <path class="cone" d="M150,170 L50.4,112.5 A115,115 0 0,1 249.6,112.5 Z"/>
+      <path class="iso" d="M111,147.5 A45,45 0 0,1 189,147.5"/>
+      <path class="iso" d="M85,132.5 A75,75 0 0,1 215,132.5"/>
+      <path class="iso" d="M59.1,117.5 A105,105 0 0,1 240.9,117.5"/>
+      <text class="ta" x="150" y="88" text-anchor="middle">same costmap</text>
+      <rect class="wall" x="112" y="164" width="12" height="72"/>
+      <path class="e-acc" d="M150,152 Q153,124 182,114" style="stroke-width: 3" marker-end="url(#f6a)"/>
+      <circle class="body" cx="150" cy="170" r="16"/>
+      <text class="s" x="118" y="252" text-anchor="middle">wall</text>
+    </g>
+    <g transform="translate(330,0)">
+      <text class="t" x="150" y="18" text-anchor="middle">Wall on the right, out of view</text>
+      <text class="ta" x="150" y="38" text-anchor="middle">expert label: turn left</text>
+      <path class="cone" d="M150,170 L50.4,112.5 A115,115 0 0,1 249.6,112.5 Z"/>
+      <path class="iso" d="M111,147.5 A45,45 0 0,1 189,147.5"/>
+      <path class="iso" d="M85,132.5 A75,75 0 0,1 215,132.5"/>
+      <path class="iso" d="M59.1,117.5 A105,105 0 0,1 240.9,117.5"/>
+      <text class="ta" x="150" y="88" text-anchor="middle">same costmap</text>
+      <rect class="wall" x="176" y="164" width="12" height="72"/>
+      <path class="e-acc" d="M150,152 Q147,124 118,114" style="stroke-width: 3" marker-end="url(#f6a)"/>
+      <circle class="body" cx="150" cy="170" r="16"/>
+      <text class="s" x="182" y="252" text-anchor="middle">wall</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption><b>Figure 6. Same input, opposite labels.</b> In both situations the robot faces the same open space, so its
+  costmap (shaded 120° view) is the same. The wall beside it lies outside the view, on the left in one case and on the right
+  in the other. The expert sees the whole map and turns away from the wall, so two identical inputs get opposite
+  labels.</figcaption>
+</figure>
+
+<!-- ============================================================ 4 -->
+<h2 id="setup">4. Experimental setup</h2>
+<ul>
+  <li><b>Simulator and data.</b> Habitat <a class="cite" href="#r6">[6]</a> (habitat-sim 0.2.4) on HM3D scenes
+    <a class="cite" href="#r7">[7]</a>, with Instance ImageNav validation episodes <a class="cite" href="#r8">[8]</a>: the
+    32-episode "hard" set of MASt3R-Nav's benchmark, which starts about 5 m from the goal.</li>
+  <li><b>Bodies.</b> Cylinders of radius 0.1 m, 0.2 m and 0.3 m, with the navigation mesh recomputed for each body and the
+    robot camera at 0.4 m. Every body starts from the same recorded start; for the 0.2 m and 0.3 m bodies it is moved to at
+    least 5 cm clearance, because the recorded start often puts a larger body in contact at step 0. Episodes whose goal a
+    body cannot reach are dropped: 18 of 32 remain at 0.3 m.</li>
+  <li><b>Collisions.</b> Sliding on in steps 1–3 (the simulator default, as in MASt3R-Nav); off from step 4.</li>
+  <li><b>Metrics.</b> Success: stopping within 1 m of the goal within 300 steps. SPL <a class="cite" href="#r11">[11]</a>
+    weights each success by how close its path is to the shortest one. <i>Steps in contact</i>: the share of steps whose
+    movement an obstacle cut short. <i>Clean success</i> (sliding on only): a success that never pushed along a wall, that
+    is, no 25-step window with at least 80 % of its steps in contact. <i>Pinned</i>: the robot stayed within 25 cm over its
+    last 100 steps.</li>
+  <li><b>Training.</b> Every model I trained uses the same recipe on the demonstrations of MASt3R-Nav's training split
+    (HM3D training scenes, none of the validation scenes): batch 128, 30 epochs, Adam, learning rate 7 × 10⁻⁴, one
+    seed.</li>
+  <li><b>Statistics.</b> Every comparison uses the same episodes. "10-1" means the new system succeeds on 10 episodes where
+    the reference fails and fails on 1 where the reference succeeds. p-values are exact two-sided McNemar tests on these
+    counts. With 18–32 episodes per body, only large differences are significant.</li>
+  <li><b>Compute.</b> One NVIDIA RTX A4000 on a shared server; an evaluation runs at about 0.25 s per step.</li>
+</ul>
+
+<h3 id="embodiment-settings">Embodiment settings</h3>
+<div class="tablewrap"><table class="mw">
+  <thead><tr><th>What</th><th>Body radius</th><th>Camera</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr class="group"><td colspan="4">Map and costmap (evaluation)</td></tr>
+    <tr><td>Map images (the earlier trip)</td><td>–</td><td>1.31 m, 320 × 240, 120°</td><td>The episode's recorded images.</td></tr>
+    <tr><td>WayPixel costmap</td><td><b>none</b></td><td>–</td><td>Path length to the goal over MASt3R pixel matches between map images. It has no radius and no notion of traversability, so every body gets the same costmap.</td></tr>
+    <tr class="group"><td colspan="4">What each controller was trained on</td></tr>
+    <tr><td>Released checkpoint</td><td>0.3 m (inferred)</td><td>0.4 m (inferred)</td><td>Inferred from the name of the authors' training run; not confirmed.</td></tr>
+    <tr><td>Retrained baseline</td><td>0.1 m</td><td>not recorded</td><td>MASt3R-Nav's training demonstrations, recorded with sliding on. All their poses fit a 0.1 m body, 75 % fit a 0.3 m one, and 28–39 % lie within 2 cm of an obstacle.</td></tr>
+    <tr><td>Radius-conditioned models</td><td>0.1–0.4 m</td><td>as above</td><td>The same frames, relabelled for each radius (Figure 4); the radius is an input (Figure 2).</td></tr>
+    <tr><td>Clearance-label models</td><td>0.1–0.4 m, plus on-policy 0.1 / 0.2 / 0.3 m</td><td>as above</td><td>Clearance-expert labels with near-wall frames dropped, plus one DAgger round on 0.1, 0.2 and 0.3 m bodies without sliding (step 5).</td></tr>
+    <tr class="group"><td colspan="4">Evaluation</td></tr>
+    <tr><td>MASt3R-Nav's default</td><td>0.1 m</td><td>0.4 m, 320 × 240, 120°</td><td>The stored HM3D navigation mesh, sliding on.</td></tr>
+    <tr><td>This project</td><td>0.1 / 0.2 / 0.3 m</td><td>0.4 m</td><td>Mesh recomputed per body, the same start for every body, unreachable episodes dropped, sliding off from step 4. Step 2 also tried 0.88 m and 1.31 m cameras.</td></tr>
+  </tbody>
+</table></div>
+<p class="caption">Table 1. Embodiment settings. The controller's only input is the costmap seen through the robot's
+camera, so the body enters only through the training labels and, for conditioned models, the radius input.</p>
+
+<!-- ============================================================ 5 -->
+<h2 id="story">5. What I found, step by step</h2>
+<p>The project ran as a chain of experiments, each answering the question the previous one raised.</p>
+
+<div class="flow" role="list" aria-label="The five steps">
+  <a class="node" role="listitem" href="#step1"><b>1 · Reproduce</b><span>87.5 % released, 84.4 % retrained</span></a>
+  <div class="arrow" aria-hidden="true">→</div>
+  <a class="node" role="listitem" href="#step2"><b>2 · Bigger bodies</b><span>success flat, contact up (sliding on)</span></a>
+  <div class="arrow" aria-hidden="true">→</div>
+  <a class="node" role="listitem" href="#step3"><b>3 · Radius input + DAgger</b><span>83–97 %, a safety dial (sliding on)</span></a>
+  <div class="arrow" aria-hidden="true">→</div>
+  <a class="node" role="listitem" href="#step4"><b>4 · Sliding off</b><span>collapse to 16–22 % at 0.1 m</span></a>
+  <div class="arrow" aria-hidden="true">→</div>
+  <a class="node" role="listitem" href="#step5"><b>5 · Fix the supervision</b><span>0 → 25 → 53 % at 0.1 m</span></a>
+</div>
+
+<p><b>Reading the videos.</b> Each video plays two runs of the same episode side by side at 10 steps per second. Top: the
+robot's camera view. Bottom: a top-down map with the robot drawn to scale and its path; white is where the robot's centre
+can go (so the body itself reaches into the grey), and red dots mark steps in contact. Every run was re-rendered from its
+logged evaluation and checked to reproduce it exactly.</p>
+
+<div class="step" id="step1">
+  <h3>Step 1 · Reproduce MASt3R-Nav</h3>
+  <p class="q">Do the released controller and the training recipe reproduce the paper's results?</p>
+  <p>On the simulator's default 0.1 m body with a 0.4 m camera, the released controller reaches <b>87.5 % success</b>
+  (SPL 85.5) on the 32 hard validation episodes. The paper reports SPL 93.9 on its 36 episodes
+  <a class="cite" href="#r1">[1]</a>. A controller I retrained from the same training demonstrations reaches 84.4 %
+  (SPL 82.0) and fails the same four episodes plus one more.</p>
+  <p>While checking these numbers I found that the public results script computes SPL as
+  <span class="formula">path length / max(shortest, path length)</span>, the inverse of the standard definition
+  <span class="formula">shortest / max(shortest, path length)</span> <a class="cite" href="#r11">[11]</a>. I reported this to
+  the authors. All SPL values in this report use the standard formula; under the script's formula the released checkpoint
+  would score 87.4.</p>
+  <details>
+    <summary>Details: benchmark numbers</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Controller (32 hard validation episodes)</th><th class="n">Success</th><th class="n">SPL</th></tr></thead>
+      <tbody>
+        <tr><td>Released checkpoint</td><td class="n">87.5</td><td class="n">85.5</td></tr>
+        <tr><td>My retrained baseline</td><td class="n">84.4</td><td class="n">82.0</td></tr>
+        <tr><td>Paper, "Imitate" (36 episodes) <a class="cite" href="#r1">[1]</a></td><td class="n">–</td><td class="n">93.9</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">The benchmark list has 33 episodes; the public mapping code skips one of them, which leaves 32.</p>
+  </details>
+</div>
+
+<div class="step" id="step2">
+  <h3>Step 2 · Change the body size</h3>
+  <p class="q">Does the controller cope with a bigger body?</p>
+  <p>With the simulator's default sliding, success barely changes from 0.1 m to 0.3 m: 82.4 % for both, on the 17
+  episodes whose start–goal distance does not change with body size. The share of steps in contact, however, rises from
+  <b>29.8 % to 45.5 %</b>. The controller does not adapt to the body. It drives the same way and lets the simulator slide
+  it along whatever it touches (Video 1).</p>
+  <figure class="video" id="video1">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s2_body_size.jpg">
+      <source src="assets/videos/s2_body_size.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 1. A bigger body, the same driving.</b> Retrained baseline, sliding on, one validation episode.
+    Left: the 0.1 m body reaches the goal in 82 steps without touching anything. Right: the 0.3 m body follows almost the
+    same line, touches an obstacle at the start and scrapes along a corner before the goal (14 % of its steps in contact),
+    yet still succeeds in 88 steps because the simulator slides it past. <a href="assets/videos/s2_body_size.mp4">MP4</a></figcaption>
+  </figure>
+  <details>
+    <summary>Details: the first embodiment grid (sliding on)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Robot camera height, body radius</th><th class="n">Success</th><th class="n">SPL</th><th class="n">Steps in contact</th></tr></thead>
+      <tbody>
+        <tr><td>0.4 m camera, 0.1 m body (reference)</td><td class="n">82.4</td><td class="n">80.0</td><td class="n">29.8 %</td></tr>
+        <tr><td>0.88 m camera, 0.1 m body</td><td class="n">64.7</td><td class="n">63.6</td><td class="n">42.2 %</td></tr>
+        <tr><td>1.31 m camera, 0.1 m body</td><td class="n">82.4</td><td class="n">81.0</td><td class="n">35.2 %</td></tr>
+        <tr><td>0.4 m camera, 0.2 m body</td><td class="n">76.5</td><td class="n">74.3</td><td class="n">40.9 %</td></tr>
+        <tr><td>0.4 m camera, 0.3 m body</td><td class="n">82.4</td><td class="n">80.7</td><td class="n">45.5 %</td></tr>
+        <tr><td>1.31 m camera, 0.3 m body</td><td class="n">64.7</td><td class="n">63.2</td><td class="n">58.1 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Retrained baseline on the 17 episodes whose start–goal distance is the same for every body (map
+    images taken at 1.31 m). Camera height is a second embodiment axis, which I did not pursue further.</p>
+  </details>
+</div>
+
+<div class="step" id="step3">
+  <h3>Step 3 · Tell the controller its size, then train it on its own mistakes</h3>
+  <p class="q">If the controller knows its radius and sees labels for that radius, does it adapt?</p>
+  <p>I relabelled the training demonstrations for each radius (Figure 4) and gave the controller its radius as an input
+  (Figure 2). The input works as a <b>safety dial</b>. A 0.1 m body told that it is 0.3 m spends 21 points fewer of its steps
+  in contact (30.1 % → 9.5 %), and its clean success rises from 56.2 % to 71.9 %, at a small cost in success (87.5 % →
+  78.1 %). At a matched 0.3 m, however, a controller trained on all labels fails (27.8 % success), because most 0.3 m labels
+  are sidesteps whose need the costmap cannot show. Training only on feasible labels lifts it to 66.7 %.</p>
+  <p>The 0.3 m controller still meets states that its training data never covered, so I ran one round of DAgger
+  (Figure 5). The controller drove a 0.3 m body on 120 trajectories in 87 training scenes, and the shortest-path expert for
+  0.3 m labelled every second state it visited: 13,855 new samples, added to the 110,098 offline ones. These states are
+  where the controller actually goes: 68 % lie within 5 cm of an obstacle, against 33 % of the offline 0.3 m states, and
+  80 % of their labels start by turning in place. Success rises to <b>83.3 % at 0.3 m and 96.9 % at 0.2 m</b>, and the safety
+  dial now keeps a 0.1 m body in contact on only 3.0 % of its steps (Video 2). All of this is with sliding on.</p>
+  <figure class="video" id="video2">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s3_radius_input.jpg">
+      <source src="assets/videos/s3_radius_input.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 2. The safety dial.</b> The radius-conditioned controller after one DAgger round, on a 0.1 m body,
+    sliding on. Left: told its true radius (0.1 m), it pushes along a wall for most of the way (84 % of its steps in contact)
+    and needs 273 steps. Right: told 0.3 m, it keeps off the wall (3 %) and arrives in 112 steps.
+    <a href="assets/videos/s3_radius_input.mp4">MP4</a></figcaption>
+  </figure>
+  <details>
+    <summary>Details: radius conditioning and DAgger round 1 (sliding on)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Model</th><th class="n">Body</th><th class="n">Told</th><th class="n">Success</th><th class="n">Clean success</th><th class="n">Steps in contact</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td class="n">0.1</td><td class="n">–</td><td class="n">84.4</td><td class="n">46.9</td><td class="n">33.0 %</td></tr>
+        <tr><td>Feasible-only labels</td><td class="n">0.1</td><td class="n">0.1</td><td class="n">87.5</td><td class="n">56.2</td><td class="n">30.1 %</td></tr>
+        <tr><td>Feasible-only labels, safety dial</td><td class="n">0.1</td><td class="n">0.3</td><td class="n">78.1</td><td class="n">71.9</td><td class="n">9.5 %</td></tr>
+        <tr><td>Baseline</td><td class="n">0.3</td><td class="n">–</td><td class="n">77.8</td><td class="n">33.3</td><td class="n">45.0 %</td></tr>
+        <tr><td>All labels, including infeasible sidesteps</td><td class="n">0.3</td><td class="n">0.3</td><td class="n">27.8</td><td class="n">16.7</td><td class="n">30.8 %</td></tr>
+        <tr><td>Feasible-only labels</td><td class="n">0.3</td><td class="n">0.3</td><td class="n">66.7</td><td class="n">33.3</td><td class="n">31.5 %</td></tr>
+        <tr class="best"><td>DAgger round 1</td><td class="n">0.3</td><td class="n">0.3</td><td class="n">83.3</td><td class="n">61.1</td><td class="n">24.1 %</td></tr>
+        <tr class="best"><td>DAgger round 1</td><td class="n">0.2</td><td class="n">0.2</td><td class="n">96.9</td><td class="n">65.6</td><td class="n">21.6 %</td></tr>
+        <tr class="best"><td>DAgger round 1, safety dial</td><td class="n">0.1</td><td class="n">0.3</td><td class="n">84.4</td><td class="n">78.1</td><td class="n">3.0 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">32 / 32 / 18 episodes at 0.1 / 0.2 / 0.3 m. "Told" is the radius given to the model. Clean success
+    excludes successes that pushed along a wall.</p>
+  </details>
+  <div class="finding"><b>Takeaway.</b> The radius input changes how much distance the controller keeps, not whether it
+  understands where the body fits. And every number so far was measured in a simulator that forgives contact.</div>
+</div>
+
+<div class="step" id="step4">
+  <h3>Step 4 · Turn sliding off</h3>
+  <p class="q">How much of this success depends on sliding along walls?</p>
+  <p>Nearly all of it. With blocked steps instead of sliding, the retrained baseline falls from <b>84.4 % to 15.6 %</b> at its
+  own 0.1 m size (0-22, p &lt; 0.001), and every matched-radius model sits at 0–12.5 % for the larger bodies. The released
+  checkpoint falls from 87.5 % to 21.9 % at 0.1 m (Video 3), and from 72.2 % to 5.6 % at 0.3 m, the body it appears to have
+  been trained for. Of 135 failures checked, 133 end pinned against an obstacle (Video 4).</p>
+  <p>Contact itself is not a trap. At 97 % or more of 1,800 sampled contact points, every heading away from the obstacle
+  moves the full 5 cm step. The controller simply never learned to turn away. Only the safety dial keeps some success: a
+  0.1 m body told that it is 0.3 m still succeeds in 46.9 % of episodes.</p>
+  <p>The cause is in the training data. The demonstrations come from the shortest-path expert, and shortest paths hug walls.
+  The controller therefore learned two wrong lessons: that pressing along a wall is fine, and nothing about keeping clear of
+  obstacles, since no demonstration ever needed to. The expert itself depends on sliding: executed perfectly at every state
+  without sliding, its labels succeed in only 12.5 / 9.4 / 5.6 % of episodes at 0.1 / 0.2 / 0.3 m. The MASt3R-Nav authors
+  agreed with this explanation when I discussed it with them.</p>
+  <figure class="video" id="video3">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s4_sliding_released.jpg">
+      <source src="assets/videos/s4_sliding_released.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 3. One touch, two outcomes.</b> The released checkpoint on a 0.1 m body, the episode of Video 1.
+    Left (sliding on): it touches a corner once, slides past and reaches the goal in 82 steps. Right (sliding off): the same
+    touch stops it just outside the 1 m success circle; it keeps pressing forward and times out with 76 % of its steps in
+    contact. <a href="assets/videos/s4_sliding_released.mp4">MP4</a></figcaption>
+  </figure>
+  <figure class="video" id="video4">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s4_sliding_b03.jpg">
+      <source src="assets/videos/s4_sliding_b03.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 4. A 0.3 m body without sliding.</b> The retrained baseline on a 0.3 m body. Left: with sliding it
+    pushes along walls for 58 % of its steps and reaches the goal in 101. Right: without sliding it is pinned at the first
+    corner it meets and times out. <a href="assets/videos/s4_sliding_b03.mp4">MP4</a></figcaption>
+  </figure>
+  <details>
+    <summary>Details: sliding on → off, per model</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Model</th><th class="n">Body</th><th class="n">Told</th><th class="n">Success, on → off</th><th class="n">Steps in contact, on → off</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td class="n">0.1</td><td class="n">–</td><td class="n">84.4 → 15.6</td><td class="n">33.0 → 77.5 %</td></tr>
+        <tr><td>DAgger round 1, safety dial</td><td class="n">0.1</td><td class="n">0.3</td><td class="n">84.4 → 46.9</td><td class="n">3.0 → 35.9 %</td></tr>
+        <tr><td>Released checkpoint</td><td class="n">0.1</td><td class="n">–</td><td class="n">87.5 → 21.9</td><td class="n">22.6 % → –</td></tr>
+        <tr><td>Baseline</td><td class="n">0.2</td><td class="n">–</td><td class="n">81.2 → 3.1</td><td class="n">42.6 → 90.9 %</td></tr>
+        <tr><td>DAgger round 1</td><td class="n">0.2</td><td class="n">0.2</td><td class="n">96.9 → 6.2</td><td class="n">21.6 → 87.1 %</td></tr>
+        <tr><td>Baseline</td><td class="n">0.3</td><td class="n">–</td><td class="n">77.8 → 5.6</td><td class="n">45.0 → 89.6 %</td></tr>
+        <tr><td>DAgger round 1</td><td class="n">0.3</td><td class="n">0.3</td><td class="n">83.3 → 0.0</td><td class="n">24.1 → 83.4 %</td></tr>
+        <tr><td>Released checkpoint</td><td class="n">0.3</td><td class="n">–</td><td class="n">72.2 → 5.6</td><td class="n">41.5 % → –</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Pinned: the last 100 steps within 25 cm; 133 of 135 failures across six runs. A dash: not
+    measured.</p>
+  </details>
+  <div class="finding"><b>Takeaway.</b> Sliding hid the real problem. The question became how a robot avoids contact and
+  gets out of it, at any size, and the first suspect is the supervision.</div>
+</div>
+
+<div class="step" id="step5">
+  <h3>Step 5 · Fix the supervision</h3>
+  <p class="q">If the expert keeps clear of walls, does the controller learn to?</p>
+  <p>I built a <b>clearance-aware expert</b>. It plans on the body's own navigation mesh with a cost that grows near
+  obstacles: cost per metre <span class="formula">1 + λ · max(0, 1 − c / d*)²</span>, where <i>c</i> is the clearance
+  beyond the body, <i>d*</i> = 0.10 m and λ = 8, on a 2.5 cm grid with Dijkstra's algorithm from the goal. It then smooths
+  the path by aiming at the farthest point it can reach in a straight line without losing clearance, up to 1 m ahead.
+  Executed perfectly at every state without sliding (the label oracle), it succeeds in <b>100 / 93.8 / 88.9 %</b> of episodes
+  at 0.1 / 0.2 / 0.3 m, against 12.5 / 9.4 / 5.6 % for the original shortest-path labels (Figure 7).</p>
+
+  <figure id="fig-experts">
+    <div class="frame"><img width="1700" height="1579" src="assets/figs/experts.png" alt="Two top-down maps of the same episode for a 0.1 m and a 0.3 m body. The shortest-path expert's path cuts a corner and ends pinned against it; the clearance-aware expert's path keeps away from the corner and reaches the goal."></div>
+    <figcaption><b>Figure 7. Two experts, no sliding.</b> The episode of Videos 1 and 3, top-down: start (black dot) on the
+    right, goal (star) on the left. Each expert's labels are executed at every state the robot visits, through the
+    controller's steering law. The shortest-path expert (orange) cuts the corner, touches it and is pinned: from step 64
+    with the 0.1 m body and from step 8 with the 0.3 m body. The clearance-aware expert (violet) keeps away from the corner
+    and reaches the goal without contact in 89 and 129 steps. Light band: within 10 cm of an obstacle, where the clearance
+    cost applies. <a href="assets/figs/experts.pdf">PDF</a></figcaption>
+  </figure>
+
+  <p><b>The imitation gap.</b> Trained offline on these labels, the controller scores <b>0 %</b>. It crawls, at a median
+  1.1 cm per step against 5 cm possible, and turns at its limit on 71 % of its steps (Video 5, left). Only the labels changed:
+  the frames still come from the wall-hugging demonstrations, and 28–39 % of the recorded poses lie within 2 cm of an
+  obstacle. There the clearance expert mostly turns away from the obstacle: 65–77 % of near-wall frames get slow, turning
+  labels, against 17–31 % of frames with at least 10 cm of clearance. In 65–74 % of those slow frames the nearest obstacle is
+  outside the camera's 120° view. This is the situation of Figure 6: the controller learns to turn, but it cannot see which
+  way.</p>
+  <p><b>Drop what cannot be learned.</b> Keeping only frames with at least 10 cm of clearance (52,078 of 110,098 samples,
+  47 %) gives 25.0 % success at 0.1 m (8-0 against training on all frames, p = 0.008), 6.2 % at 0.2 m and 0 % at 0.3 m
+  (Video 5, right). The controller drives again, at a median 3.0 cm per step, but it has never seen what to do near a
+  wall.</p>
+  <figure class="video" id="video5">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s5_imitation_gap.jpg">
+      <source src="assets/videos/s5_imitation_gap.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 5. The imitation gap.</b> Two controllers trained on clearance-expert labels, 0.1 m body, sliding
+    off. Left: trained on all frames, it moves slowly, sets off away from the goal and ends up turning in a loop near a
+    corner until it times out. Right: trained only on frames with at least 10 cm of clearance, it drives to the goal in 89
+    steps. <a href="assets/videos/s5_imitation_gap.mp4">MP4</a></figcaption>
+  </figure>
+  <p><b>One DAgger round without sliding</b> supplies exactly those near-wall states. The controller trained without
+  near-wall frames drove 120 episodes in training scenes, 40 for each of the 0.1, 0.2 and 0.3 m bodies. The clearance expert
+  labelled every state it visited, keeping each pose at most 10 times, and I retrained on the offline frames plus these
+  10,690 on-policy samples (17 % of the new training set). Success roughly doubles, to <b>53.1 / 28.1 / 16.7 %</b> (0.1 m:
+  10-1, p = 0.012; 0.2 m: p = 0.039; 0.3 m: 3-0), and the share of steps in contact at 0.1 m halves, from 53.7 % to 26.0 %
+  (Video 6). With sliding switched back on, the same controller succeeds in 87.5 % of episodes with only 3.6 % of its steps in
+  contact.</p>
+  <figure class="video" id="video6">
+    <video controls muted playsinline preload="metadata" width="1002" height="902" poster="assets/videos/s5_dagger.jpg">
+      <source src="assets/videos/s5_dagger.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Video 6. One DAgger round.</b> 0.1 m body, sliding off. Left: the controller trained without near-wall
+    frames drives into the edge of an opening and stays pinned (92 % of its steps in contact). Right: after one DAgger round
+    it keeps clear, turns through the opening and reaches the goal in 82 steps without contact.
+    <a href="assets/videos/s5_dagger.mp4">MP4</a></figcaption>
+  </figure>
+  <p>What remains is mostly contact that the controller cannot get out of: 10 of its 15 failures at 0.1 m still end pinned.
+  The imitation gap is also still visible. Where the expert's waypoints lie inside the camera's view, the controller turns
+  the same way as the expert 95–96 % of the time; where they lie outside it, only 49–71 % of the time.</p>
+  <details>
+    <summary>Details: experts, perfect imitation and learnt controllers (sliding off)</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Controller</th><th class="n">0.1 m</th><th class="n">0.2 m</th><th class="n">0.3 m</th></tr></thead>
+      <tbody>
+        <tr class="ref"><td>Label oracle, shortest-path expert (the original labels)</td><td class="n">12.5</td><td class="n">9.4</td><td class="n">5.6</td></tr>
+        <tr class="ref"><td>Label oracle, original labels at the best safety-dial setting</td><td class="n">65.6</td><td class="n">21.9</td><td class="n">27.8</td></tr>
+        <tr class="ref"><td>Label oracle, clearance-aware expert</td><td class="n">100</td><td class="n">93.8</td><td class="n">88.9</td></tr>
+        <tr><td>Learnt from clearance labels, all frames</td><td class="n">0.0</td><td class="n">–</td><td class="n">0.0</td></tr>
+        <tr><td>Learnt from clearance labels, near-wall frames dropped</td><td class="n">25.0</td><td class="n">6.2</td><td class="n">0.0</td></tr>
+        <tr class="best"><td>Near-wall frames dropped + one DAgger round with the clearance expert</td><td class="n">53.1</td><td class="n">28.1</td><td class="n">16.7</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Success (%) on 32 / 32 / 18 episodes. Italic rows execute an expert's labels perfectly and are
+    reference points, not learnt controllers. The gap between perfect imitation and what is learnt grows with body
+    size.</p>
+  </details>
+  <div class="finding"><b>Takeaway.</b> Labels must be learnable from what the controller can see, and the controller must
+  be trained on the states it actually reaches. Together these take success at 0.1 m without sliding from 0 % to 53 %, but
+  the gap to perfect imitation (100 / 93.8 / 88.9 %) is still large and widens with body size.</div>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="results">6. Results in one table</h2>
+<p>Success rate (%) on the same validation episodes: 32 / 32 / 18 at 0.1 / 0.2 / 0.3 m.</p>
+<div class="tablewrap">
+  <table>
+    <thead><tr><th>System</th><th class="n">0.1 m</th><th class="n">0.2 m</th><th class="n">0.3 m</th><th>Step</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="5">Sliding on (simulator default)</td></tr>
+      <tr><td>Released checkpoint</td><td class="n">87.5</td><td class="n">–</td><td class="n">72.2</td><td>1, 4</td></tr>
+      <tr><td>Retrained baseline</td><td class="n">84.4</td><td class="n">81.2</td><td class="n">77.8</td><td>1, 3</td></tr>
+      <tr><td>Radius input + DAgger round 1, told its own radius</td><td class="n">87.5</td><td class="n">96.9</td><td class="n">83.3</td><td>3</td></tr>
+      <tr class="group"><td colspan="5">Sliding off</td></tr>
+      <tr><td>Released checkpoint</td><td class="n">21.9</td><td class="n">–</td><td class="n">5.6</td><td>4</td></tr>
+      <tr><td>Retrained baseline</td><td class="n">15.6</td><td class="n">3.1</td><td class="n">5.6</td><td>4</td></tr>
+      <tr><td>Radius input + DAgger round 1, best safety-dial setting</td><td class="n">50.0</td><td class="n">21.9</td><td class="n">0.0</td><td>4</td></tr>
+      <tr><td>Clearance labels, all frames</td><td class="n">0.0</td><td class="n">–</td><td class="n">0.0</td><td>5</td></tr>
+      <tr><td>Clearance labels, near-wall frames dropped</td><td class="n">25.0</td><td class="n">6.2</td><td class="n">0.0</td><td>5</td></tr>
+      <tr class="best"><td>+ one DAgger round with the clearance expert</td><td class="n">53.1</td><td class="n">28.1</td><td class="n">16.7</td><td>5</td></tr>
+      <tr class="ref"><td>Shortest-path expert, perfect imitation</td><td class="n">12.5</td><td class="n">9.4</td><td class="n">5.6</td><td>4, 5</td></tr>
+      <tr class="ref"><td>Clearance-aware expert, perfect imitation (upper bound)</td><td class="n">100</td><td class="n">93.8</td><td class="n">88.9</td><td>5</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="caption">Table 2. Italic rows execute an expert's labels perfectly (the label oracle) and are reference points,
+not learnt controllers. Bold: the best learnt controller without sliding. A dash: not measured.</p>
+
+<!-- ============================================================ 7 -->
+<h2 id="findings">7. Key findings</h2>
+<ol>
+  <li><b>Sliding along walls hides that the controller can neither avoid contact nor recover from it.</b> Without sliding,
+    every model I tested falls to 22 % success or below; only the safety dial keeps 47–50 % at 0.1 m (step 4).</li>
+  <li><b>The cause is the supervision.</b> The demonstrations come from a shortest-path expert that hugs walls and itself
+    needs sliding: without it, its labels succeed in only 12.5 / 9.4 / 5.6 % of episodes (steps 4–5).</li>
+  <li><b>Contact is recoverable; the behaviour is missing.</b> At 97 % or more of contact points a heading away from the
+    obstacle moves freely, yet no learnt controller turns away (step 4).</li>
+  <li><b>A body-size input acts as a safety margin, not as adaptation.</b> It helps a small robot keep its distance and
+    fails at a matched large size, where the costmap cannot show whether the body fits (steps 3–4).</li>
+  <li><b>A privileged expert creates an imitation gap.</b> Clearance labels that succeed in 100 % of episodes under perfect
+    imitation give 0 % when learnt offline, because near walls they react to obstacles the camera cannot see (step 5).</li>
+  <li><b>Learnable labels and on-policy data narrow the gap.</b> At 0.1 m: 0 % → 25 % → 53 %. The remaining gap grows with
+    body size: 53 / 28 / 17 % learnt against 100 / 94 / 89 % under perfect imitation (step 5).</li>
+</ol>
+
+<!-- ============================================================ 8 -->
+<h2 id="limits">8. Limitations</h2>
+<ul>
+  <li><b>Small samples.</b> 32 / 32 / 18 episodes per body and one training seed per model. A 95 % interval on a single
+    success rate spans roughly ±15–20 points, so I rely on paired comparisons and report non-significant differences as
+    such.</li>
+  <li><b>Simulation only.</b> Habitat with HM3D scenes, with ground-truth localisation throughout.</li>
+  <li><b>Privileged supervision.</b> The clearance-aware expert and the DAgger labels use the full navigation mesh, which is
+    available only in simulation.</li>
+  <li><b>Excluded episodes.</b> At 0.3 m, 14 of the 32 episodes are unreachable for the body and are dropped.</li>
+  <li><b>Released checkpoint.</b> Its training body size is inferred from the name of its training run, not
+    confirmed.</li>
+</ul>
+
+<!-- ============================================================ 9 -->
+<h2 id="next">9. Next steps</h2>
+<ul>
+  <li><b>Recovery after contact.</b> Most remaining failures end pinned, although a free heading exists at nearly every
+    contact point. A behaviour that turns away from the obstacle and then back toward the route is the next thing to
+    build.</li>
+  <li><b>More on-policy data.</b> Further DAgger rounds, and body sizes sampled continuously instead of three fixed
+    radii.</li>
+  <li><b>A body-aware costmap.</b> Put the body into the WayPixel costmap, so that the input itself shows where the body
+    fits.</li>
+  <li><b>Visual localisation.</b> Replace ground-truth localisation with MASt3R-Nav's visual localisation.</li>
+  <li><b>More evidence.</b> All validation episodes, more training seeds, and a test on a real robot.</li>
+</ul>
+
+<!-- ============================================================ 10 -->
+<h2 id="glossary">10. Glossary</h2>
+<dl class="gloss">
+  <dt>Body radius</dt><dd>The robot is modelled as a cylinder; I test radii of 0.1 m (the size of the training demonstrations), 0.2 m and 0.3 m.</dd>
+  <dt>Navigation mesh</dt><dd>The floor area where the robot's centre can be without its body overlapping an obstacle; it shrinks as the radius grows.</dd>
+  <dt>Sliding</dt><dd>A simulator option that turns a blocked step into movement along the obstacle. On by default; off from step 4.</dd>
+  <dt>Contact, pinned</dt><dd>Contact: a step whose movement an obstacle cut short. Pinned: the robot stayed within 25 cm over its last 100 steps.</dd>
+  <dt>Clean success</dt><dd>With sliding on, a success that never pushed along a wall (no 25-step window with at least 80 % of its steps in contact).</dd>
+  <dt>SPL</dt><dd>Success weighted by path length: each success counts as shortest path length divided by the longer of the shortest and the actual path.</dd>
+  <dt>WayPixel costmap</dt><dd>MASt3R-Nav's goal input: for each pixel of the camera view matched to the map, its path length to the goal.</dd>
+  <dt>Expert, label</dt><dd>The expert is a planner with full knowledge of the scene; a label is its next 10 waypoints at a given pose.</dd>
+  <dt>Behaviour cloning</dt><dd>Training a controller by supervised learning to reproduce the expert's labels.</dd>
+  <dt>Label oracle</dt><dd>The expert's labels executed at every state the robot visits, through the controller's steering law: an upper bound for imitating that expert.</dd>
+  <dt>Feasible label</dt><dd>A label at a pose that fits the body, that is, at most 2 cm outside the navigation mesh for its radius.</dd>
+  <dt>Safety dial</dt><dd>Telling a radius-conditioned controller a larger radius than its body, so that it keeps more distance.</dd>
+  <dt>Near-wall frame</dt><dd>A training frame recorded with less than 10 cm of clearance between the body and the nearest obstacle.</dd>
+  <dt>DAgger</dt><dd>Dataset Aggregation: run the current controller, have the expert label the states it visits, add them to the training set and retrain.</dd>
+  <dt>Imitation gap</dt><dd>The shortfall of imitation when the expert acts on information the student cannot observe.</dd>
+</dl>
+
+<!-- ============================================================ 11 -->
+<h2 id="references">11. References</h2>
+<p class="refgroup">Navigation and image matching</p>
+<ol class="refs">
+  <li id="r1">V. Garg et al. <i>MASt3R-Nav: WayPixel Navigation in Relative 3D Maps.</i> ICRA 2026. <a href="https://arxiv.org/abs/2605.24111">arXiv:2605.24111</a></li>
+  <li id="r2">S. Garg et al. <i>ObjectReact: Object-Relative Control for Visual Navigation.</i> CoRL 2025. <a href="https://arxiv.org/abs/2509.09594">arXiv:2509.09594</a></li>
+  <li id="r3">S. Garg et al. <i>RoboHop: Segment-based Topological Map Representation for Open-World Visual Navigation.</i> ICRA 2024. <a href="https://arxiv.org/abs/2405.05792">arXiv:2405.05792</a></li>
+  <li id="r4">V. Leroy, Y. Cabon, J. Revaud. <i>Grounding Image Matching in 3D with MASt3R.</i> ECCV 2024. <a href="https://arxiv.org/abs/2406.09756">arXiv:2406.09756</a></li>
+  <li id="r5">D. Shah et al. <i>GNM: A General Navigation Model to Drive Any Robot.</i> ICRA 2023. <a href="https://arxiv.org/abs/2210.03370">arXiv:2210.03370</a></li>
+</ol>
+<p class="refgroup">Simulation and evaluation</p>
+<ol class="refs" start="6">
+  <li id="r6">M. Savva et al. <i>Habitat: A Platform for Embodied AI Research.</i> ICCV 2019. <a href="https://arxiv.org/abs/1904.01201">arXiv:1904.01201</a></li>
+  <li id="r7">S. K. Ramakrishnan et al. <i>Habitat-Matterport 3D Dataset (HM3D): 1000 Large-scale 3D Environments for Embodied AI.</i> NeurIPS Datasets and Benchmarks 2021. <a href="https://arxiv.org/abs/2109.08238">arXiv:2109.08238</a></li>
+  <li id="r8">J. Krantz, S. Lee, J. Malik, D. Batra, D. S. Chaplot. <i>Instance-Specific Image Goal Navigation: Training Embodied Agents to Find Object Instances.</i> 2022. <a href="https://arxiv.org/abs/2211.15876">arXiv:2211.15876</a></li>
+  <li id="r9">A. Kadian et al. <i>Sim2Real Predictivity: Does Evaluation in Simulation Predict Real-World Performance?</i> IEEE RA-L 2020. <a href="https://arxiv.org/abs/1912.06321">arXiv:1912.06321</a></li>
+  <li id="r10">habitat-lab v0.2.4, benchmark task configurations: <a href="https://github.com/facebookresearch/habitat-lab/blob/v0.2.4/habitat-lab/habitat/config/benchmark/nav/instance_imagenav/instance_imagenav_hm3d_v2.yaml#L36">Instance ImageNav on HM3D</a> and <a href="https://github.com/facebookresearch/habitat-lab/blob/v0.2.4/habitat-lab/habitat/config/benchmark/nav/objectnav/objectnav_hm3d.yaml#L37">ObjectNav on HM3D</a> set <i>allow_sliding: False</i>.</li>
+  <li id="r11">P. Anderson et al. <i>On Evaluation of Embodied Navigation Agents.</i> 2018. <a href="https://arxiv.org/abs/1807.06757">arXiv:1807.06757</a></li>
+</ol>
+<p class="refgroup">Imitation learning</p>
+<ol class="refs" start="12">
+  <li id="r12">S. Ross, G. Gordon, J. A. Bagnell. <i>A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning</i> (DAgger). AISTATS 2011. <a href="https://arxiv.org/abs/1011.0686">arXiv:1011.0686</a></li>
+  <li id="r13">L. Weihs et al. <i>Bridging the Imitation Gap by Adaptive Insubordination.</i> NeurIPS 2021. <a href="https://arxiv.org/abs/2007.12173">arXiv:2007.12173</a></li>
+</ol>
+<p class="refgroup">Cross-embodiment navigation</p>
+<ol class="refs" start="14">
+  <li id="r14">N. Hirose et al. <i>ExAug: Robot-Conditioned Navigation Policies via Geometric Experience Augmentation.</i> ICRA 2023. <a href="https://arxiv.org/abs/2210.07450">arXiv:2210.07450</a></li>
+  <li id="r15">A. Eftekhar et al. <i>The One RING: a Robotic Indoor Navigation Generalist.</i> 2024. <a href="https://arxiv.org/abs/2412.14401">arXiv:2412.14401</a></li>
+</ol>
+
+</main>
+
+<footer>
+  Honours project report, Monsoon 2026 · Madhur Kankane (2024102061) · Advisor: Sourav Garg. Figure 7 is also available as
+  PDF and every video as MP4.
+</footer>
+</body>
+</html>
